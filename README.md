@@ -56,7 +56,7 @@ reconstructed from public Solana RPC (mainnet-beta + publicnode,
 sampled at 40 txs). DexScreener provides prices and token metadata.
 Live endpoints fan out per wallet involved and cache aggressively
 (feed 120s, token view 300s, histories 120–600s): a cold token view
-over the current 8-wallet set costs ~8 upstream calls. Built for agent-scale
+over the current 36-wallet set costs ~36 upstream calls. Built for agent-scale
 query volume; poll the feed, not the token view.
 
 ## Verification

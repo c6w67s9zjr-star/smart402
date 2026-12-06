@@ -58,7 +58,7 @@ Payments are verified and settled through the facilitators; funds go directly to
 
 ## Capacity, stated honestly
 
-Live endpoints fan out to one swap-history pull per wallet involved (feed and token view: the whole curated set). Responses are cached (feed 120s, token view 300s, per-wallet histories 120–600s) so repeated calls are cheap; a cold token view over the current 8-wallet set costs ~8 upstream calls. The service is built for agent-scale query volume, not for high-frequency polling of the whole set — poll the feed, not the token view.
+Live endpoints fan out to one swap-history pull per wallet involved (feed and token view: the whole curated set). Responses are cached (feed 120s, token view 300s, per-wallet histories 120–600s) so repeated calls are cheap; a cold token view over the current 36-wallet set costs ~36 upstream calls. The service is built for agent-scale query volume, not for high-frequency polling of the whole set — poll the feed, not the token view.
 
 ## Links
 

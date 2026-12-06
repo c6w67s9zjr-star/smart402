@@ -1,0 +1,69 @@
+# Smart402
+
+> Solana smart-money tracking for AI agents, paid per call in USDC via the x402 protocol — no accounts, no API keys, no subscriptions. Smart402 follows a curated set of proven profitable Solana wallets — selected from on-chain evidence by a published, reproducible method (repeated profitable round-trips, win-rate and net-PnL floors, anti-wash filters) — and answers three questions in one call each: what are the smart wallets trading right now, what is any wallet's realized PnL and 0–100 score, and what is the smart set buying, selling and holding in a token. Settlement networks: base, solana, polygon. Prices: $0.02 USDC on Base, $0.01 on Solana, $0.01 on Polygon, per call on every endpoint. Protocol: x402 v1 + v2, scheme "exact", asset USDC. Facilitators: PayAI; Coinbase CDP for Base v2.
+
+Base URL: https://smart.zero-orbit.online
+Machine-readable spec (free): https://smart.zero-orbit.online/openapi.json (OpenAPI 3, with x-payment-info matching the live 402 responses)
+Health (free): https://smart.zero-orbit.online/health
+Skill document (free): https://smart.zero-orbit.online/skill.md
+Contact: hello@zero-orbit.online
+
+Free trial: /api/smart-wallets includes a free trial — 10 free calls per client IP per UTC day; once the quota is used, the standard x402 price applies. All other endpoints are paid per call with no free quota.
+
+## How payment works
+
+Call any endpoint unpaid: the response is HTTP 402 with the full payment requirements — the v1 `accepts` array in the JSON body (all three settlement networks) plus the v2 PAYMENT-REQUIRED header. Both POST with a JSON body and GET with query parameters are supported on every paid route and run through the same payment pipeline. Pay with any x402 client and retry with the payment header. Input validation runs before payment verification, so a malformed request is a 400 — never a charge. Make-good policy: if a paid call fails after settlement (a 502, or a 400 discovered only after chain state was consulted), Smart402 automatically issues a free single-use re-call credit for the same endpoint and the same input, valid for 24 hours — you never pay twice for the same answer. If every upstream is unreachable the endpoint returns an honest 502; a result is never fabricated.
+
+## How the smart-wallet set is curated
+
+The wallet set is NOT hand-picked and NOT bought from a third-party list. It is derived from on-chain evidence: seed tokens with real liquidity are scanned for their recent buyers; candidate wallets are deep-dived over their recent swap history; realized PnL is computed with average-cost accounting in SOL over closed round-trips. A wallet enters the set only with at least 5 closed round-trips, win rate at least 0.55, net realized PnL above +2 SOL, at least 10 swaps, no single token contributing more than 80% of its PnL, and a median trade of at least $25 (anti-wash). The full method, the seed list, the thresholds and the dated dataset snapshot are published with the service (see the curation document linked from the landing page) so the set is reproducible and auditable. The set is a snapshot: it is refreshed by re-running the published method, and every response names the snapshot it was computed from.
+
+PnL accounting, stated plainly: average-cost in SOL over the sampled swap window (the most recent 100 swaps per wallet). Sells of positions opened before the window count their proceeds at zero cost basis — a known, disclosed upward bias on windowed PnL. Token-to-token swaps with no SOL or USD-stable leg are counted as activity but excluded from PnL. USD values use the SOL price at answer time.
+
+## Endpoints (settlement on Base $0.02 · Solana $0.01 · Polygon $0.01)
+
+### POST /api/smart-money-feed — what the smart wallets are trading now
+
+Request body (JSON): {"limit": 25, "minUsd": 100} — both optional; limit 1–50, minUsd is a USD floor on trade size.
+Each curated wallet's most recent swaps (priced trades only — a SOL or USD-stable leg), filtered at the minUsd floor, merged newest-first: wallet, side, token mint + symbol, token amount, SOL amount, USD value, timestamp, signature.
+Sample output (real): https://smart.zero-orbit.online/samples/sample-smart-money-feed.json
+
+### POST /api/wallet-score — any Solana wallet's PnL + score
+
+Request body (JSON): {"wallet": "<base58 address>"}
+Realized PnL (SOL + USD), win rate, closed round-trips, buy/sell counts, a 0–100 score (PnL 40 + win rate 35 + activity 15 + recency 10; wallets with no closed round-trip are capped at 55), top tokens by realized PnL, and current open positions with cost basis. Works for ANY wallet, not just the curated set.
+Sample output (real): https://smart.zero-orbit.online/samples/sample-wallet-score.json
+
+### POST /api/token-smart-money — the smart set vs one token
+
+Request body (JSON): {"token": "<SPL mint address>"}
+Per curated wallet: bought/sold SOL totals over the window, net flow, and whether the wallet currently holds the token (with balance); plus the aggregate across the set. Answers "are smart wallets accumulating or exiting this token, and who still holds it".
+Sample output (real): https://smart.zero-orbit.online/samples/sample-token-smart-money.json
+
+### POST /api/smart-wallets — the curated set (snapshot leaderboard)
+
+Request body (JSON): {} — no input.
+The curated wallet set with the snapshot stats it was selected on (realized PnL, win rate, round-trips, score), best first. This is the curation snapshot, served from the published dataset — it does not recompute live. Free trial: 10 free calls per IP per UTC day.
+Sample output (real): https://smart.zero-orbit.online/samples/sample-smart-wallets.json
+
+## Payment details (payTo)
+
+| Settlement network | Price | USDC asset | payTo |
+|---|---|---|---|
+| Base | $0.02 | 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 | 0xAF7d3eAc06bEd94ACAdcab68c55Ea626d82D9915 |
+| Solana | $0.01 | EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v | AfRirTZ1gpb8W6Vfgx8vifFTovQhTLkUq7z1s8QsfNZg |
+| Polygon | $0.01 | 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359 | 0xAF7d3eAc06bEd94ACAdcab68c55Ea626d82D9915 |
+
+Payments are verified and settled through the facilitators; funds go directly to the payTo wallets above — the server holds no keys and takes no custody. Upstreams: Helius enhanced transactions API first when keyed, public Solana RPC as failover; DexScreener for prices and token metadata.
+
+## Capacity, stated honestly
+
+Live endpoints fan out to one swap-history pull per wallet involved (feed and token view: the whole curated set). Responses are cached (feed 120s, token view 300s, per-wallet histories 120–600s) so repeated calls are cheap; a cold token view over the current 8-wallet set costs ~8 upstream calls. The service is built for agent-scale query volume, not for high-frequency polling of the whole set — poll the feed, not the token view.
+
+## Links
+
+- [Landing page](https://smart.zero-orbit.online/): endpoints, prices, curation method and benchmark evidence
+- [OpenAPI spec](https://smart.zero-orbit.online/openapi.json)
+- [Benchmark](https://smart.zero-orbit.online/benchmark/): the verification harness results — product outputs recomputed independently from raw chain data and compared field-by-field
+
+Smart-money data reflects on-chain state at the moment of the call; past wallet performance does not predict future results. This is data, not financial advice.

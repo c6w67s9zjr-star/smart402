@@ -82,4 +82,4 @@ systemd unit, Caddy snippet, key provisioning from Radar402's env).
 
 ## Free token checks on Telegram
 
-Prefer chat over API calls? [@ZeroOrbit402Bot](https://t.me/ZeroOrbit402Bot?start=gh_smart) carries the Smart402 smart-money view + the Radar402 safety verdict as a free Telegram bot — paste any Solana or EVM contract in DM, or [add the bot to your group](https://t.me/ZeroOrbit402Bot?startgroup) for in-chat checks and watch alerts.
+Prefer chat over API calls? [@ZeroOrbit402Bot](https://t.me/ZeroOrbit402Bot?start=gh_smart) carries the Smart402 smart-money view + the Radar402 safety verdict as a free Telegram bot — paste any Solana or EVM contract in DM, or [add the bot to your group](https://t.me/ZeroOrbit402Bot?startgroup) for in-chat checks and watch alerts. For groups, the group plan (1000 Stars ≈ $19.99 / 30 days) adds auto-scan of posted contracts, 1,000 checks/day and change alerts for liquidity pulled (≥50% drop), deployer selling, top holders dumping and mint/freeze authority changes.

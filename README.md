@@ -79,3 +79,7 @@ cargo test                                        # unit tests
 
 Production deploy: `deploy/DEPLOY.md` (additive-only installer,
 systemd unit, Caddy snippet, key provisioning from Radar402's env).
+
+## Free token checks on Telegram
+
+Prefer chat over API calls? [@ZeroOrbit402Bot](https://t.me/ZeroOrbit402Bot?start=gh_smart) carries the Smart402 smart-money view + the Radar402 safety verdict as a free Telegram bot — paste any Solana or EVM contract in DM, or [add the bot to your group](https://t.me/ZeroOrbit402Bot?startgroup) for in-chat checks and watch alerts.
